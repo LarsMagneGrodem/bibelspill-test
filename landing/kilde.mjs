@@ -144,8 +144,46 @@ export function tabStorage() {
   }
 }
 
+/** Copy ?fra=, utm_*, ?code= and ?rabatt= from this page onto same-origin links to kjop.html, without
+ *  overwriting a value the link already has (gave= and valg= stay). sessionStorage already carries the source
+ *  when it works; the href is what carries a discount code, and the source when storage is blocked. */
+export function carryBuyQuery(doc, loc) {
+  if (!doc || !loc || typeof doc.querySelectorAll !== 'function' || typeof loc.search !== 'string') return;
+  const params = new URLSearchParams(loc.search);
+  const add = [];
+  for (const key of ['utm_source', 'utm_medium', 'utm_campaign', 'fra']) {
+    const v = clean(params.get(key) || '');
+    if (v) add.push([key, v]);
+  }
+  for (const key of ['code', 'rabatt']) {
+    const raw = params.get(key);
+    if (typeof raw === 'string' && raw.trim()) add.push([key, raw.trim().slice(0, 40)]);
+  }
+  if (!add.length) return;
+  const base = loc.href || (loc.origin ? `${loc.origin}/` : '');
+  if (!base) return;
+  let origin;
+  try { origin = new URL(base).origin; } catch { return; }
+  for (const a of doc.querySelectorAll('a[href]')) {
+    const href = a.getAttribute('href');
+    if (!href) continue;
+    let u;
+    try { u = new URL(href, base); } catch { continue; }
+    if (u.origin !== origin || !/(?:^|\/)kjop\.html$/.test(u.pathname)) continue;
+    let changed = false;
+    for (const [k, v] of add) {
+      if (!u.searchParams.get(k)) {
+        u.searchParams.set(k, v);
+        changed = true;
+      }
+    }
+    if (changed) a.setAttribute('href', `${u.pathname}${u.search}${u.hash}`);
+  }
+}
+
 if (typeof document !== 'undefined' && typeof location !== 'undefined') {
   const storage = tabStorage();
   const attr = readAttribution(location.search, document.referrer, storage);
   saveAttribution(attr, storage);
+  carryBuyQuery(document, location);
 }
