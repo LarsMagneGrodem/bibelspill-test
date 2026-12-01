@@ -440,3 +440,23 @@ html:lang(nb) .kasse .valg .per-luke { white-space: nowrap; }
    (WCAG 2.2 anbefaler minst 24 px). Som inline-blokk fyller lenka hele linjehøyden (24,8 px), uten å stikke
    over skjermkanten på kort telefon: samme ord, samme plass, betalknappen står der den sto. Kontaktsidene (.tilbake) likedan. */
 .kasse .til-forsiden a, .kasse .tilbake a { display: inline-block; }
+
+/* 1.12: iPhone SE og andre korte stående telefoner (synlig flate omkring 375×549): den faste betalknappen dekket e-postfeltet
+   i første visning. Litt strammere luft over feltet, så feltet og knappen står samlet uten overlap. Samme ord og priser,
+   trykkflater minst 40 px. Lars 1.12 «Ja, publiser kjøpssiden i kveld». */
+@media (max-width: 420px) and (max-height: 560px) {
+  .kasse { padding-top: 0; }
+  .kasse .til-forsiden { margin-bottom: 0; }
+  .kasse .dato-linje { font-size: 0.8125rem; line-height: 1.2; margin-bottom: 0; }
+  .kasse h1 { font-size: 1.08rem; margin-bottom: 0; }
+  .kasse .kjop-ingress { margin-bottom: 0; line-height: 1.2; }
+  .kasse .valg { margin-top: 2px; }
+  .kasse .valg label { margin-top: 2px; padding: 2px 8px; line-height: 1.15; }
+  .kasse .valg .flere-hjem { margin-top: 0; }
+  .kasse .gave-boks { margin-top: 0; }
+  .kasse .gave-mer { margin-top: 0; }
+  .kasse .gave-mer summary { min-height: 40px; }
+  .kasse label[for='epost'] { margin-top: 2px; line-height: 1.2; }
+  .kasse input[type='email'], .kasse input[type='text'] { margin-top: 2px; padding: 8px 10px; }
+  .kasse .foer-betal { margin-top: 4px; }
+}
