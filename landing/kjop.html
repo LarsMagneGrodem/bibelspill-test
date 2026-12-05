@@ -30,6 +30,8 @@
   <link rel="apple-touch-icon" href="/spill/icon-192.png" />
   <link rel="stylesheet" href="styles.css?v=2a12d627" />
   <link rel="stylesheet" href="kjop.css?v=f7f1a4a2b" />
+  <!-- Uten JavaScript (Lars 5.12): kjøpsknappene skjules og noscript-meldingen vises. Egen fil, siden CSP på denne siden ikke tillater stil i selve siden. -->
+  <noscript><link rel="stylesheet" href="kjop-utenjs.css?v=107f25cc" /></noscript>
 </head>
 <body>
   <main id="innhold" class="kasse">
@@ -81,6 +83,7 @@
         <ul id="foer-betal" class="foer-betal">
           <li>Luke 1 er gratis: <a href="../spill/?lang=nb">prøv den først</a>. Selges av Rygard Holding AS (<a href="kontakt.html">kontakt</a>).</li>
         </ul>
+        <noscript><p id="utenjs" class="utenjs-melding">Kjøpet trenger JavaScript. Skru det på i nettleseren og last siden på nytt, eller skriv til oss via kontakt nederst, så hjelper vi deg.</p></noscript>
         <button id="kjop-vipps" class="btn vipps" type="submit">Betal med Vipps</button>
         <p class="trygg-linje">Koden kommer her og på e-post med en gang.</p>
         <!-- Salg 18.11 (Lars 14:55 «Ja til trygghetspunktene»). -->
