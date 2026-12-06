@@ -197,6 +197,9 @@ if (typeof document !== 'undefined') {
       box.open = true;
       input.value = normalise(given).slice(0, 40);
       run();
+      // 6.12: a code from an old link (?code=) that has expired keeps its answer («That code has expired.»), but leaves
+      // the field empty, so «Continue to payment» goes on at the full price. A typed code still stops the button.
+      if (lookUp(input.value, new Date()).why === 'expired') input.value = '';
     }
   })();
 }

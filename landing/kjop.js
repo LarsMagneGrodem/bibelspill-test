@@ -450,6 +450,8 @@ const placeError = (underEmail) => {
 // priser; siden viser dem, men kassen regner prisen på nytt ved bestillingen. Det kunden skrev sendes med bestillingen
 // også uten «Bruk», så en kode som ikke gjelder stopper kjøpet med en melding i stedet for å gi full pris i stillhet.
 let discount = null;
+// 6.12: koden fra lenka (?rabatt=), så en kode som ikke gjelder nå ikke stopper kjøpet (se applyDiscount).
+let linkCode = null;
 const typedCode = () => ($('rabattkode')?.value ?? '').replace(/\s+/g, '').toUpperCase();
 for (const el of document.querySelectorAll('[data-pris]')) el.dataset.full = el.textContent;
 function showPrices(d) {
@@ -510,7 +512,17 @@ async function applyDiscount() {
       return discountAnswer(ERRORS.network, false);
     }
     const data = await res.json().catch(() => ({}));
-    if (!data.ok) return discountAnswer(ERRORS[data.error] ?? ERRORS.server, false);
+    if (!data.ok) {
+      // 6.12: en kode fra en gammel lenke som ikke gjelder nå (kassen: 'rabattkode-tid') beholder meldingen, men feltet
+      // tømmes, så Vipps og bank går videre til full pris. En kode kunden skrev selv stopper kjøpet som før.
+      const fromLink = data.error === 'rabattkode-tid' && linkCode !== null && typedCode() === linkCode;
+      linkCode = null;
+      if (fromLink) $('rabattkode').value = '';
+      discountAnswer(ERRORS[data.error] ?? ERRORS.server, false);
+      if (fromLink) $('rabattkode').setAttribute('aria-invalid', 'false');
+      return;
+    }
+    linkCode = null;
     if (typedCode() !== data.code) return; // the field changed while the worker answered
     discount = data;
     showPrices(data);
@@ -533,6 +545,7 @@ $('rabattkode').addEventListener('input', () => {
   const fromLink = new URLSearchParams(location.search).get('rabatt');
   if (fromLink) {
     $('rabattkode').value = fromLink.slice(0, 40);
+    linkCode = typedCode();
     $('rabatt').open = true;
     setTimeout(() => { void applyDiscount(); }, 0); // after the whole module has run (busy is defined further down)
   }
